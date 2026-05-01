@@ -6,35 +6,52 @@ type Patient = {
   gender: string;
 };
 
-export default function PatientCard({ patient }: { patient: Patient }) {
+export default function PatientCard({
+  patient,
+  onClick,
+}: {
+  patient: Patient;
+  onClick?: () => void;
+}) {
   return (
-    <div style={styles.card}>
+    <div
+      style={styles.card}
+      onClick={onClick}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = "translateY(-2px)";
+        e.currentTarget.style.borderColor = "#c7d2fe";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = "translateY(0)";
+        e.currentTarget.style.borderColor = "#e5e7eb";
+      }}
+    >
       <div style={styles.header}>
         <div style={styles.avatar}>
           {patient.name.charAt(0)}
         </div>
 
         <div style={styles.info}>
-          {/* Name */}
-          <p style={styles.name}>{patient.name}</p>
+          <p style={styles.name}>
+            {patient.name}
+          </p>
 
-          {/* ID (no #) */}
-          <p style={styles.id}>ID: {patient.id}</p>
+          <p style={styles.id}>
+            ID: {patient.id}
+          </p>
 
-          {/* Gender + Age */}
           <p style={styles.meta}>
             {patient.gender} • {patient.age}
           </p>
         </div>
       </div>
 
-      {/* Condition */}
-      <p style={styles.condition}>{patient.condition}</p>
+      <p style={styles.condition}>
+        {patient.condition}
+      </p>
     </div>
   );
 }
-
-/* ---------------- STYLES ---------------- */
 
 const styles: any = {
   card: {
@@ -42,6 +59,8 @@ const styles: any = {
     background: "#fff",
     borderRadius: "12px",
     border: "1px solid #e5e7eb",
+    cursor: "pointer",
+    transition: "0.2s",
   },
 
   header: {
