@@ -1,6 +1,20 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Search, Pencil } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { auth, db } from "../services/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { signOut } from "firebase/auth";
+
+import {
+  HeartPulse,
+  Search,
+  Pencil,
+  Menu,
+  ArrowLeftFromLine,
+  LogOut,
+  LayoutDashboard,
+  Users,
+  BarChart3,
+} from "lucide-react";
 
 import { useSearchStore } from "../store/searchStore";
 import { useProfileStore } from "../store/profileStore";
@@ -9,55 +23,126 @@ import ProfileModal from "./ProfileModal";
 
 export default function Layout({ children }: any) {
   const { query, setQuery } = useSearchStore();
-  const { profile } = useProfileStore();
+  const { profile, saveProfile } = useProfileStore();
 
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  const [sidebarOpen, setSidebarOpen] = useState(
+    localStorage.getItem("sidebar-open") !== "false"
+  );
 
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const isActive = (path: string) =>
-    location.pathname === path;
+  useEffect(() => {
+    const loadProfile = async () => {
+      const user =
+        auth.currentUser;
+
+      if (!user) return;
+
+      const docSnap =
+        await getDoc(
+          doc(
+            db,
+            "doctors",
+            user.uid
+          )
+        );
+
+      if (docSnap.exists()) {
+        saveProfile(
+          docSnap.data() as any
+        );
+      }
+    };
+
+    loadProfile();
+
+  }, []);
+
+  const isActive = (path: string) => location.pathname === path;
+  const handleLogout = async () => {
+    await signOut(auth);
+    navigate("/");
+  };
 
   return (
     <>
       <div style={styles.container}>
         {/* Sidebar */}
-        <div style={styles.sidebar}>
-          <h2 style={styles.logo}>CarePortal</h2>
+        <div
+          style={{
+            ...styles.sidebar,
+            width: sidebarOpen ? "240px" : "82px",
+          }}
+        >
+          <div style={styles.sidebarTop}>
+
+            {sidebarOpen && (
+              <div style={styles.logoWrap}>
+                <HeartPulse
+                  size={18}
+                  color="#4f46e5"
+                />
+
+                <h2 style={styles.logo}>
+                  CarePortal
+                </h2>
+              </div>
+            )}
+
+            <button
+              onClick={() => {
+                const next = !sidebarOpen;
+
+                setSidebarOpen(next);
+
+                localStorage.setItem(
+                  "sidebar-open",
+                  String(next)
+                );
+              }}
+              style={styles.toggleButton}
+            >
+              {sidebarOpen ? (
+                <ArrowLeftFromLine size={18} />
+              ) : (
+                <HeartPulse
+                  size={18}
+                  color="#4f46e5"
+                />
+              )}
+            </button>
+          </div>
 
           <nav style={styles.nav}>
-            <Link
+            <NavItem
               to="/dashboard"
-              style={{
-                ...styles.link,
-                ...(isActive("/dashboard") ? styles.activeLink : {}),
-              }}
-            >
-              Dashboard
-            </Link>
+              icon={<LayoutDashboard size={16} />}
+              label="Dashboard"
+              open={sidebarOpen}
+              active={isActive("/dashboard")}
+            />
 
-            <Link
+            <NavItem
               to="/patients"
-              style={{
-                ...styles.link,
-                ...(isActive("/patients") ? styles.activeLink : {}),
-              }}
-            >
-              Patients
-            </Link>
+              icon={<Users size={16} />}
+              label="Patients"
+              open={sidebarOpen}
+              active={isActive("/patients")}
+            />
 
-            <Link
+            <NavItem
               to="/analytics"
-              style={{
-                ...styles.link,
-                ...(isActive("/analytics") ? styles.activeLink : {}),
-              }}
-            >
-              Analytics
-            </Link>
+              icon={<BarChart3 size={16} />}
+              label="Analytics"
+              open={sidebarOpen}
+              active={isActive("/analytics")}
+            />
           </nav>
 
-          {/* Footer */}
           <div style={styles.sidebarFooter}>
             <div style={styles.avatar}>
               {profile.photo ? (
@@ -70,24 +155,29 @@ export default function Layout({ children }: any) {
               )}
             </div>
 
-            <div style={styles.profileInfo}>
-              <div style={styles.nameRow}>
-                <p style={styles.name}>
-                  {profile.name || "Dr. Sourin"}
+            {sidebarOpen && (
+              <div style={styles.profileInfo}>
+                <div style={styles.nameRow}>
+                  <p style={styles.name}>
+                    {profile.name || "Dr. Sourin"}
+                  </p>
+
+                  <button
+                    onClick={() =>
+                      setShowProfileModal(true)
+                    }
+                    style={styles.editButton}
+                  >
+                    <Pencil size={13} />
+                  </button>
+                </div>
+
+                <p style={styles.role}>
+                  {profile.specialization ||
+                    "General Physician"}
                 </p>
-
-                <button
-                  onClick={() => setShowProfileModal(true)}
-                  style={styles.editButton}
-                >
-                  <Pencil size={13} />
-                </button>
               </div>
-
-              <p style={styles.role}>
-                {profile.specialization || "General Physician"}
-              </p>
-            </div>
+            )}
           </div>
         </div>
 
@@ -104,6 +194,13 @@ export default function Layout({ children }: any) {
                 style={styles.searchInput}
               />
             </div>
+
+            <button
+              onClick={() => setShowLogoutModal(true) }
+              style={styles.logoutButton}
+            >
+              <LogOut size={15} />
+            </button>
           </div>
 
           {children}
@@ -112,29 +209,109 @@ export default function Layout({ children }: any) {
 
       {showProfileModal && (
         <ProfileModal
-          onClose={() => setShowProfileModal(false)}
+          onClose={() =>
+            setShowProfileModal(false)
+          }
         />
+      )}
+
+      {showLogoutModal && (
+        <div
+          style={styles.modalOverlay}
+          onClick={() =>
+            setShowLogoutModal(false)
+          }
+        >
+          <div
+            style={styles.logoutModal}
+            onClick={(e) => e.stopPropagation() }
+          >
+            <p style={styles.modalText}>
+              Are you sure you want to log out?
+            </p>
+
+            <div style={styles.modalActions}>
+              <button onClick={() => setShowLogoutModal(false) }
+                style={styles.cancelBtn}
+              >Cancel
+              </button>
+
+              <button
+                onClick={handleLogout}
+                style={styles.confirmBtn}
+              >
+                Yes, Logout
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
 }
 
+function NavItem({
+  to,
+  icon,
+  label,
+  open,
+  active,
+}: any) {
+  return (
+    <Link
+      to={to}
+      style={{
+        ...styles.link,
+        ...(active
+          ? styles.activeLink
+          : {}),
+        justifyContent: "flex-start",
+      }}
+    >
+      {icon}
+
+      {open && label}
+    </Link>
+  );
+}
+
 const styles: any = {
-  container: { display: "flex", height: "100vh" },
+  container: {
+    display: "flex",
+    height: "100vh",
+  },
 
   sidebar: {
-    width: "240px",
     background: "#fff",
     borderRight: "1px solid #e5e7eb",
-    padding: "24px",
+    padding: "20px",
     display: "flex",
     flexDirection: "column",
+    transition: "0.25s",
+    overflow: "hidden",
+  },
+
+  sidebarTop: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: "28px",
+    marginBottom: "30px",
+  },
+
+  toggleButton: {
+    border: "none",
+    background: "none",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    color: "#475569",
+    padding: 0,
   },
 
   logo: {
     fontSize: "20px",
     fontWeight: 700,
-    marginBottom: "30px",
   },
 
   nav: {
@@ -150,6 +327,11 @@ const styles: any = {
     fontWeight: 500,
     padding: "10px 14px",
     borderRadius: "8px",
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    minHeight: "40px",
+    flexShrink: 0,
   },
 
   activeLink: {
@@ -177,6 +359,7 @@ const styles: any = {
     justifyContent: "center",
     fontWeight: 600,
     overflow: "hidden",
+    flexShrink: 0,
   },
 
   avatarImage: {
@@ -185,12 +368,37 @@ const styles: any = {
     objectFit: "cover",
   },
 
-  name: { fontSize: "14px", fontWeight: 600 },
+  profileInfo: {
+    flex: 1,
+  },
+
+  nameRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "8px",
+  },
+
+  name: {
+    fontSize: "14px",
+    fontWeight: 600,
+  },
 
   role: {
     fontSize: "12px",
     color: "#64748b",
   },
+
+  editButton: {
+    border: "none",
+    background: "none",
+    cursor: "pointer",
+    color: "#64748b",
+    padding: 0,
+    display: "flex",
+    alignItems: "center",
+  },
+
   main: {
     flex: 1,
     position: "relative",
@@ -203,6 +411,9 @@ const styles: any = {
     top: "24px",
     right: "24px",
     zIndex: 100,
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
   },
 
   searchBox: {
@@ -223,25 +434,68 @@ const styles: any = {
     fontSize: "14px",
     background: "transparent",
   },
-
-  profileInfo: {
-    flex: 1,
-  },
-
-  nameRow: {
+  logoWrap: {
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: "8px",
   },
-
-  editButton: {
-    border: "none",
-    background: "none",
+  logoutButton: {
+    width: "40px",
+    height: "40px",
+    borderRadius: "10px",
+    border: "1px solid #e5e7eb",
+    background: "#fff",
+    color: "#475569",
     cursor: "pointer",
-    color: "#64748b",
-    padding: 0,
     display: "flex",
     alignItems: "center",
+    justifyContent: "center",
+  },
+
+  modalOverlay: {
+    position: "fixed",
+    inset: 0,
+    background: "rgba(0,0,0,0.35)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1000,
+  },
+
+  logoutModal: {
+    background: "#fff",
+    borderRadius: "16px",
+    padding: "24px",
+    width: "320px",
+  },
+  modalText: {
+    marginTop: "8px",
+    fontSize: "13px",
+    color: "#64748b",
+  },
+
+  modalActions: {
+    marginTop: "22px",
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: "10px",
+  },
+
+  cancelBtn: {
+    border: "1px solid #e5e7eb",
+    color: "#475569",
+    background: "#fff",
+    padding: "10px 16px",
+    borderRadius: "8px",
+    cursor: "pointer",
+  },
+
+  confirmBtn: {
+    border: "none",
+    background: "#ef4444",
+    color: "#fff",
+    padding: "10px 16px",
+    borderRadius: "8px",
+    cursor: "pointer",
   },
 };
