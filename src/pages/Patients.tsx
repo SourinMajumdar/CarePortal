@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import Layout from "../components/Layout";
 import ViewToggle from "../components/ViewToggle";
@@ -16,7 +17,6 @@ export default function Patients() {
 
   const pageSize = 10;
 
-  // Search across all fields
   const filteredPatients = patients.filter((p) => {
     const searchableText = `
       ${p.id}
@@ -28,19 +28,15 @@ export default function Patients() {
       ${p.patientSince}
     `.toLowerCase();
 
-    return searchableText.includes(
-      query.toLowerCase()
-    );
+    return searchableText.includes(query.toLowerCase());
   });
 
-  // Reset to page 1 when search changes
   useEffect(() => {
     setPage(1);
   }, [query]);
 
-  const totalPages = Math.ceil(
-    filteredPatients.length / pageSize
-  );
+  const totalPages =
+    Math.ceil(filteredPatients.length / pageSize);
 
   const paginatedPatients =
     filteredPatients.slice(
@@ -51,7 +47,6 @@ export default function Patients() {
   return (
     <Layout>
       <div style={styles.container}>
-        {/* Header */}
         <div style={styles.header}>
           <h1 style={styles.heading}>
             My Patients
@@ -63,39 +58,38 @@ export default function Patients() {
           </p>
         </div>
 
-        {/* Toggle */}
         <ViewToggle
           view={view}
           setView={setView}
         />
 
-        {/* Content */}
-        {view === "grid" ? (
+        {filteredPatients.length === 0 ? (
+          <div style={styles.emptyState}>
+            <p style={styles.emptyTitle}>
+              No records found :(
+            </p>
+          </div>
+
+        ) : view === "grid" ? (
           <div style={styles.grid}>
             {paginatedPatients.map((p) => (
-              <PatientCard
-                key={p.id}
-                patient={p}
-              />
+              <PatientCard key={p.id} patient={p} />
             ))}
           </div>
+
         ) : (
-          <PatientTable
-            patients={paginatedPatients}
-          />
+          <PatientTable patients={paginatedPatients} />
         )}
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div style={styles.pagination}>
+
             <button
-              style={styles.button}
+              style={styles.iconButton}
               disabled={page === 1}
-              onClick={() =>
-                setPage(page - 1)
-              }
+              onClick={() => setPage(page - 1)}
             >
-              Previous
+              <ChevronLeft size={16} />
             </button>
 
             <span style={styles.pageText}>
@@ -103,16 +97,13 @@ export default function Patients() {
             </span>
 
             <button
-              style={styles.button}
-              disabled={
-                page === totalPages
-              }
-              onClick={() =>
-                setPage(page + 1)
-              }
+              style={styles.iconButton}
+              disabled={page === totalPages}
+              onClick={() => setPage(page + 1)}
             >
-              Next
+              <ChevronRight size={16} />
             </button>
+
           </div>
         )}
       </div>
@@ -154,14 +145,17 @@ const styles: any = {
     gap: "16px",
   },
 
-  button: {
-    border: "none",
-    background: "#6366f1",
-    color: "#fff",
-    padding: "8px 14px",
-    borderRadius: "8px",
+  iconButton: {
+    width: "40px",
+    height: "40px",
+    borderRadius: "50%",
+    border: "1px solid #3464a3",
+    background: "#fff",
+    color: "#000000",
     cursor: "pointer",
-    fontSize: "13px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   pageText: {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, Pencil } from "lucide-react";
 
 import { useSearchStore } from "../store/searchStore";
 import { useProfileStore } from "../store/profileStore";
@@ -70,20 +70,22 @@ export default function Layout({ children }: any) {
               )}
             </div>
 
-            <div>
-              <p style={styles.name}>
-                {profile.name || "Dr. Sourin"}
-              </p>
+            <div style={styles.profileInfo}>
+              <div style={styles.nameRow}>
+                <p style={styles.name}>
+                  {profile.name || "Dr. Sourin"}
+                </p>
+
+                <button
+                  onClick={() => setShowProfileModal(true)}
+                  style={styles.editButton}
+                >
+                  <Pencil size={13} />
+                </button>
+              </div>
 
               <p style={styles.role}>
                 {profile.specialization || "General Physician"}
-              </p>
-
-              <p
-                style={styles.editProfile}
-                onClick={() => setShowProfileModal(true)}
-              >
-                Edit Profile
               </p>
             </div>
           </div>
@@ -189,15 +191,6 @@ const styles: any = {
     fontSize: "12px",
     color: "#64748b",
   },
-
-  editProfile: {
-    fontSize: "11px",
-    color: "#4f46e5",
-    cursor: "pointer",
-    marginTop: "4px",
-    fontWeight: 500,
-  },
-
   main: {
     flex: 1,
     position: "relative",
@@ -229,5 +222,26 @@ const styles: any = {
     width: "100%",
     fontSize: "14px",
     background: "transparent",
+  },
+
+  profileInfo: {
+    flex: 1,
+  },
+
+  nameRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "8px",
+  },
+
+  editButton: {
+    border: "none",
+    background: "none",
+    cursor: "pointer",
+    color: "#64748b",
+    padding: 0,
+    display: "flex",
+    alignItems: "center",
   },
 };
