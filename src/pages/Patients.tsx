@@ -9,11 +9,14 @@ import PatientTable from "../components/PatientTable";
 import { usePatientStore } from "../store/patientStore";
 import { useSearchStore } from "../store/searchStore";
 
+import PatientModal from "../components/PatientModal";
+
 export default function Patients() {
   const { patients, view, setView } = usePatientStore();
   const { query } = useSearchStore();
 
   const [page, setPage] = useState(1);
+  const [selectedPatient, setSelectedPatient] = useState<any>(null);
 
   const pageSize = 10;
 
@@ -73,12 +76,19 @@ export default function Patients() {
         ) : view === "grid" ? (
           <div style={styles.grid}>
             {paginatedPatients.map((p) => (
-              <PatientCard key={p.id} patient={p} />
+              <PatientCard
+                key={p.id}
+                patient={p}
+                onClick={() => setSelectedPatient(p)}
+              />
             ))}
           </div>
 
         ) : (
-          <PatientTable patients={paginatedPatients} />
+          <PatientTable
+            patients={paginatedPatients}
+            onRowClick={setSelectedPatient}
+          />
         )}
 
         {totalPages > 1 && (
@@ -107,6 +117,14 @@ export default function Patients() {
           </div>
         )}
       </div>
+      {selectedPatient && (
+        <PatientModal
+          patient={selectedPatient}
+          onClose={() =>
+            setSelectedPatient(null)
+          }
+        />
+      )}
     </Layout>
   );
 }
