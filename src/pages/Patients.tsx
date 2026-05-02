@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
 import Layout from "../components/Layout";
 import ViewToggle from "../components/ViewToggle";
 import PatientCard from "../components/PatientCard";
 import PatientTable from "../components/PatientTable";
-
 import { usePatientStore } from "../store/patientStore";
 import { useSearchStore } from "../store/searchStore";
-
 import PatientModal from "../components/PatientModal";
+import ScrollToTop from "../components/ScrollToTop";
 
 export default function Patients() {
   const { patients, view, setView } = usePatientStore();
@@ -69,7 +67,7 @@ export default function Patients() {
         {filteredPatients.length === 0 ? (
           <div style={styles.emptyState}>
             <p style={styles.emptyTitle}>
-              No records found :(
+              No matches found :(
             </p>
           </div>
 
@@ -103,7 +101,7 @@ export default function Patients() {
             </button>
 
             <span style={styles.pageText}>
-              Page {page} of {totalPages}
+              {page} of {totalPages}
             </span>
 
             <button
@@ -125,38 +123,44 @@ export default function Patients() {
           }
         />
       )}
+
+      <ScrollToTop />
     </Layout>
   );
 }
 
 const styles: any = {
   container: {
-    padding: "80px 24px 24px"
+    padding: "32px 32px 32px",
+    background: "#f8fafc",
+    minHeight: "100vh",
   },
 
   header: {
-    marginBottom: "20px",
+    marginBottom: "24px",
   },
 
   heading: {
-    fontSize: "22px",
+    fontSize: "35px",
     fontWeight: 700,
+    color: "#1e293bd6",
+    marginBottom: "8px",
   },
 
   subheading: {
-    fontSize: "13px",
+    fontSize: "16px",
     color: "#64748b",
+    fontWeight: 400,
   },
 
   grid: {
     display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fill, minmax(220px, 1fr))",
-    gap: "16px",
+    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+    gap: "20px",
   },
 
   pagination: {
-    marginTop: "24px",
+    marginTop: "32px",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
@@ -164,20 +168,22 @@ const styles: any = {
   },
 
   iconButton: {
-    width: "40px",
-    height: "40px",
-    borderRadius: "50%",
-    border: "1px solid #3464a3",
-    background: "#fff",
-    color: "#000000",
+    width: "44px",
+    height: "44px",
+    borderRadius: "12px",
+    border: "1px solid #dbe3ee",
+    background: "#ffffff",
+    color: "#374151",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+    boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
   },
 
   pageText: {
-    fontSize: "14px",
+    fontSize: "15px",
     color: "#475569",
     fontWeight: 500,
   },

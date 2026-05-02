@@ -108,3 +108,39 @@ code {
   background: var(--code-bg);
   border-radius: 4px;
 }
+
+/* Chrome / Edge / Safari */
+
+::-webkit-scrollbar {
+  width: 30px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6e6e9b;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6e6e9b;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+
+/* Firefox */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6e6e9b transparent;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

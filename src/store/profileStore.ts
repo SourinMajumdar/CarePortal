@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 interface Profile {
+  uid?: string;
   name: string;
   specialization: string;
   phone: string;

@@ -85,10 +85,11 @@ export default function PatientTable({
 
 const styles: any = {
   wrapper: {
-    background: "#fff",
-    borderRadius: "12px",
-    border: "1px solid #e5e7eb",
+    background: "#ffffff",
+    borderRadius: "16px",
+    border: "1px solid #dbe3ee",
     overflow: "hidden",
+    boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
   },
 
   table: {
@@ -98,58 +99,65 @@ const styles: any = {
 
   th: {
     textAlign: "left",
-    fontSize: "12px",
+    fontSize: "13px",
     color: "#64748b",
-    padding: "14px",
-    borderBottom: "1px solid #e5e7eb",
+    padding: "20px",
+    borderBottom: "1px solid #dbe3ee",
+    fontWeight: 600,
+    background: "#f8fafc",
   },
 
   td: {
-    padding: "16px", // increased spacing ✔
-    borderBottom: "1px solid #f1f5f9",
-    fontSize: "14px",
+    padding: "20px",
+    borderBottom: "1px solid #e2e8f0",
+    fontSize: "15px",
     whiteSpace: "nowrap",
+    color: "#374151",
   },
 
   row: {
-    transition: "background 0.2s ease",
+    transition: "background 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
     cursor: "pointer",
   },
 
   patientCell: {
     display: "flex",
     alignItems: "center",
-    gap: "12px",
+    gap: "14px",
   },
 
   avatar: {
-    width: "36px",
-    height: "36px",
-    borderRadius: "50%",
-    background: "#6366f1",
+    width: "44px",
+    height: "44px",
+    borderRadius: "12px",
+    background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
     color: "#fff",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: "14px",
+    fontSize: "16px",
     fontWeight: 600,
+    flexShrink: 0,
+    boxShadow: "0 2px 4px rgba(99, 102, 241, 0.2)",
   },
 
   name: {
     fontWeight: 600,
-    fontSize: "14px",
+    fontSize: "15px",
+    color: "#1e293b",
   },
 
   id: {
-    fontSize: "12px",
+    fontSize: "13px",
     color: "#64748b",
   },
 
   gender: {
     background: "#f1f5f9",
-    padding: "5px 10px",
-    borderRadius: "6px",
-    fontSize: "12px",
-    color: "#334155",
+    padding: "6px 12px",
+    borderRadius: "8px",
+    fontSize: "13px",
+    color: "#374151",
+    fontWeight: 500,
   },
 };

@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useCallback, ChangeEvent } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import type { ChangeEvent } from "react";
 import { X, Camera, Trash2 } from "lucide-react";
 import Cropper from "react-easy-crop";
 
@@ -148,6 +149,7 @@ export default function ProfileModal({ onClose }: { onClose: () => void }) {
 
       const updatedProfile = {
         ...form,
+        uid: user.uid,
       };
 
       await setDoc(
@@ -480,8 +482,8 @@ const styles: any = {
   overlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.4)",
-    backdropFilter: "blur(4px)",
+    background: "rgba(0, 0, 0, 0.4)",
+    backdropFilter: "blur(8px)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -490,31 +492,34 @@ const styles: any = {
   },
 
   modal: {
-    background: "#fff",
-    borderRadius: "16px",
+    background: "#ffffff",
+    borderRadius: "20px",
     width: "100%",
-    maxWidth: "560px",
+    maxWidth: "600px",
     maxHeight: "90vh",
     overflowY: "auto",
+    boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+    border: "1px solid #dbe3ee",
   },
 
   header: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: "22px 28px",
-    borderBottom: "1px solid #f1f5f9",
+    padding: "32px 32px 24px",
+    borderBottom: "1px solid #e2e8f0",
   },
 
   title: {
     margin: 0,
-    fontSize: "20px",
-    fontWeight: 600,
+    fontSize: "24px",
+    fontWeight: 700,
+    color: "#1e293b",
   },
 
   subtitle: {
-    margin: "4px 0 0",
-    fontSize: "13px",
+    margin: "6px 0 0",
+    fontSize: "15px",
     color: "#64748b",
   },
 
@@ -523,30 +528,35 @@ const styles: any = {
     background: "none",
     cursor: "pointer",
     color: "#94a3b8",
+    padding: "8px",
+    borderRadius: "8px",
+    transition: "all 0.2s ease",
   },
 
   form: {
-    padding: "28px",
+    padding: "32px",
     display: "flex",
     flexDirection: "column",
-    gap: "16px",
+    gap: "24px",
   },
 
   avatarSection: {
     display: "flex",
     alignItems: "center",
-    gap: "22px",
+    gap: "24px",
   },
 
   avatarWrap: {
     position: "relative",
-    width: "80px",
-    height: "80px",
-    borderRadius: "50%",
-    background: "#4f46e5",
+    width: "88px",
+    height: "88px",
+    borderRadius: "16px",
+    background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
     cursor: "pointer",
     overflow: "hidden",
     flexShrink: 0,
+    boxShadow: "0 4px 6px rgba(99, 102, 241, 0.2)",
+    transition: "all 0.2s ease",
   },
 
   avatarImg: {
@@ -560,42 +570,44 @@ const styles: any = {
     alignItems: "center",
     justifyContent: "center",
     height: "100%",
-    fontSize: "28px",
+    fontSize: "32px",
     color: "#fff",
-    fontWeight: 600,
+    fontWeight: 700,
   },
 
   avatarOverlay: {
     position: "absolute",
     inset: 0,
-    background: "rgba(0,0,0,0.5)",
+    background: "rgba(0, 0, 0, 0.6)",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    transition: "0.2s",
+    transition: "opacity 0.2s ease",
   },
 
   overlayText: {
-    color: "#fff",
-    fontSize: "11px",
-    marginTop: "2px",
+    color: "#ffffff",
+    fontSize: "12px",
+    marginTop: "4px",
+    fontWeight: 500,
   },
 
   avatarMeta: {
     display: "flex",
     flexDirection: "column",
-    gap: "3px",
+    gap: "6px",
   },
 
   avatarLabel: {
-    fontSize: "14px",
+    fontSize: "16px",
     fontWeight: 600,
+    color: "#1e293b",
   },
 
   avatarHint: {
-    fontSize: "12px",
-    color: "#94a3b8",
+    fontSize: "14px",
+    color: "#64748b",
   },
 
   removeBtn: {
@@ -605,112 +617,135 @@ const styles: any = {
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
-    gap: "4px",
-    fontSize: "12px",
-    padding: 0,
-    marginTop: "4px",
+    gap: "6px",
+    fontSize: "14px",
+    padding: "4px 0",
+    marginTop: "8px",
+    transition: "all 0.2s ease",
   },
 
   errorText: {
     margin: 0,
     color: "#ef4444",
-    fontSize: "12px",
+    fontSize: "14px",
+    fontWeight: 500,
   },
 
   divider: {
     height: "1px",
-    background: "#f1f5f9",
+    background: "#e2e8f0",
+    boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
   },
 
   fieldGrid: {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
-    gap: "18px",
+    gap: "20px",
   },
 
   label: {
     display: "flex",
     flexDirection: "column",
-    gap: "8px",
-    fontSize: "13px",
+    gap: "10px",
+    fontSize: "14px",
     fontWeight: 500,
+    color: "#374151",
   },
 
   input: {
     width: "100%",
     boxSizing: "border-box",
-    padding: "12px 14px",
-    borderRadius: "10px",
-    border: "1px solid #e2e8f0",
-    fontSize: "14px",
+    padding: "14px 16px",
+    borderRadius: "12px",
+    border: "1px solid #dbe3ee",
+    fontSize: "15px",
     outline: "none",
+    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+    background: "#ffffff",
+    boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
   },
 
   footer: {
     display: "flex",
     justifyContent: "flex-end",
     gap: "12px",
-    paddingTop: "20px",
-    borderTop: "1px solid #f1f5f9",
+    paddingTop: "24px",
+    borderTop: "1px solid #e2e8f0",
   },
 
   cancelBtn: {
-    padding: "10px 18px",
-    borderRadius: "8px",
-    border: "1px solid #e2e8f0",
-    background: "#fff",
+    padding: "12px 24px",
+    borderRadius: "10px",
+    border: "1px solid #dbe3ee",
+    background: "#ffffff",
     cursor: "pointer",
+    fontSize: "15px",
+    fontWeight: 500,
+    color: "#6b7280",
+    transition: "all 0.2s ease",
+    boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
   },
 
   saveBtn: {
-    padding: "10px 18px",
-    borderRadius: "8px",
+    padding: "12px 24px",
+    borderRadius: "10px",
     border: "none",
-    background: "#4f46e5",
-    color: "#fff",
+    background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+    color: "#ffffff",
     fontWeight: 600,
     cursor: "pointer",
+    fontSize: "15px",
+    transition: "all 0.2s ease",
+    boxShadow: "0 1px 2px rgba(99, 102, 241, 0.2)",
   },
 
   cropperOverlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.7)",
+    background: "rgba(0, 0, 0, 0.7)",
+    backdropFilter: "blur(8px)",
     zIndex: 1100,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    padding: "20px",
   },
 
   cropperModal: {
-    width: "400px",
-    background: "#fff",
-    borderRadius: "16px",
-    padding: "24px",
+    width: "100%",
+    maxWidth: "450px",
+    background: "#ffffff",
+    borderRadius: "20px",
+    padding: "32px",
     textAlign: "center",
+    boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
   },
 
   cropperTitle: {
-    margin: "0 0 16px",
+    margin: "0 0 20px",
+    fontSize: "20px",
+    fontWeight: 600,
+    color: "#1e293b",
   },
 
   cropperContainer: {
     position: "relative",
     width: "100%",
-    height: "300px",
-    background: "#333",
-    borderRadius: "8px",
-    marginBottom: "16px",
+    height: "320px",
+    marginBottom: "24px",
+    borderRadius: "12px",
+    overflow: "hidden",
   },
 
   rangeInput: {
     width: "100%",
-    marginBottom: "20px",
+    marginBottom: "24px",
+    accentColor: "#4f46e5",
   },
 
   cropperActions: {
     display: "flex",
-    justifyContent: "flex-end",
-    gap: "10px",
+    justifyContent: "center",
+    gap: "12px",
   },
 };

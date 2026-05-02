@@ -41,10 +41,11 @@ const styles: any = {
     alignItems: "center",
     gap: "8px",
     background: "#fff",
-    border: "1px solid #e5e7eb",
-    borderRadius: "10px",
-    padding: "10px 14px",
+    border: "1px solid #dbe3ee",
+    borderRadius: "24px",
+    padding: "10px 18px",
     width: "320px",
+    boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
   },
 
   input: {
